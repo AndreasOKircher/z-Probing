@@ -99,10 +99,15 @@ fastTarget = startPos.copy()
 fastTarget[Axis.Z.value] -= fastStroke
 
 if not d.executeProbing(CoordMode.Program, fastTarget, probeIndex, fastVel):
-    sys.exit(
-        "Fast probing failed – probe did not trigger within {:.1f} mm."
+    err_text = (
+        "Abort M200: Fast probing failed.\n"
+        "The probe did not trigger within {:.1f} mm.\n"
+        "Program Z was NOT changed. Check that the probe is below the tool."
         .format(fastStroke)
     )
+    print(err_text)
+    msg.err(err_text, "M200 error")
+    sys.exit(0)
 
 # 2) Retract and slow probing (additional downward travel)
 d.moveAxisIncremental(Axis.Z, retractFine, fastVel)
@@ -113,7 +118,15 @@ slowTarget = slowStart.copy()
 slowTarget[Axis.Z.value] -= extraStroke
 
 if not d.executeProbing(CoordMode.Program, slowTarget, probeIndex, slowVel):
-    sys.exit("Slow probing failed – probe did not trigger.")
+    err_text = (
+        "Abort M200: Slow probing failed.\n"
+        "The probe did not trigger within {:.1f} mm.\n"
+        "Program Z was NOT changed."
+        .format(extraStroke)
+    )
+    print(err_text)
+    msg.err(err_text, "M200 error")
+    sys.exit(0)
 
 # Fine contact position in program coordinates
 finePos = d.getProbingPosition(CoordMode.Program)
